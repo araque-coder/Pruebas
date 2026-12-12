@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galería Espacial 360° · Completa (Frontal + Arrastre + Morfogénesis + Fragmentación Posterior)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        font-family: 'Montserrat', sans-serif;
+        background-color: #060a14;
+      }
+      #hud {
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        background: rgba(6, 10, 20, 0.92);
+        backdrop-filter: blur(10px);
+        color: #f8fafc;
+        padding: 14px 18px;
+        border-radius: 12px;
+        border-left: 4px solid #38bdf8;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        max-width: 470px;
+        font-size: 12px;
+        line-height: 1.45;
+        pointer-events: none;
+      }
+      #hud .kicker {
+        font-weight: 800;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #38bdf8;
+        display: block;
+        margin-bottom: 2px;
+      }
+      #hud .title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #ffffff;
+        display: block;
+        margin-bottom: 4px;
+      }
+      #hud .desc {
+        font-weight: 300;
+        color: #cbd5e1;
+      }
+      #estado-arrastre {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        background: rgba(15, 23, 42, 0.92);
+        color: #2dd4bf;
+        border: 1px solid rgba(45, 212, 191, 0.45);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        z-index: 999;
+        pointer-events: none;
+        display: none;
+      }
+      #controles-movil {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 96vw;
+      }
+      .btn-hud {
+        background: linear-gradient(135deg, #0284c7, #6366f1);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+      .btn-hud:active {
+        transform: scale(0.95);
+      }
+      .btn-hud.secundario {
+        background: rgba(15, 23, 42, 0.92);
+        border-color: #38bdf8;
+        color: #38bdf8;
+      }
+      .btn-hud.activo {
+        background: rgba(15, 23, 42, 0.92);
+        border-color: #2dd4bf;
+        color: #2dd4bf;
+      }
+    
+/* ===== REDISEÑO VISUAL · GALERÍA ARQUITECTÓNICA ===== */
+:root {
+  --ink: #080d16;
+  --panel: rgba(12, 19, 31, .88);
+  --line: rgba(214, 185, 140, .38);
+  --gold: #d6b98c;
+  --ice: #dce7f2;
+}
+body {
+  background: #080d16;
+  color: var(--ice);
+  font-family: 'Montserrat', sans-serif;
+}
+#hud {
+  top: 20px;
+  left: 22px;
+  right: auto;
+  width: min(390px, calc(100vw - 44px));
+  max-width: 390px;
+  box-sizing: border-box;
+  padding: 18px 21px 17px;
+  border: 1px solid rgba(214,185,140,.28);
+  border-left: 2px solid var(--gold);
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(9,15,25,.94), rgba(17,26,40,.82));
+  box-shadow: 0 18px 55px rgba(0,0,0,.32);
+  backdrop-filter: blur(18px);
+  pointer-events: none;
+}
+#hud .kicker {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: .22em;
+  margin-bottom: 8px;
+}
+#hud .title {
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  font-weight: 600;
+}
+#hud .desc {
+  display: block;
+  color: #aab8c9;
+  font-size: 10px;
+  line-height: 1.75;
+}
+#estado-arrastre {
+  top: 22px;
+  right: 22px;
+  padding: 9px 14px;
+  border: 1px solid rgba(214,185,140,.55);
+  border-radius: 2px;
+  background: rgba(9,15,25,.9);
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+#controles-movil {
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(900px, calc(100vw - 28px));
+  gap: 7px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid rgba(214,185,140,.2);
+  border-radius: 4px;
+  background: rgba(8,13,22,.78);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 40px rgba(0,0,0,.35);
+}
+.btn-hud {
+  min-height: 38px;
+  padding: 10px 15px;
+  border: 1px solid rgba(214,185,140,.48);
+  border-radius: 2px;
+  background: #c4a779;
+  color: #101722;
+  box-shadow: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+  pointer-events: auto;
+}
+.btn-hud:hover {
+  background: #e3cfaa;
+  transform: translateY(-2px);
+}
+.btn-hud.secundario {
+  background: rgba(17,26,40,.92);
+  border-color: rgba(214,185,140,.3);
+  color: #dce7f2;
+}
+.btn-hud.secundario:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.btn-hud.activo {
+  background: rgba(17,26,40,.96);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@media (max-width: 640px) {
+  #hud { top: 10px; left: 10px; width: min(310px, calc(100vw - 20px)); padding: 12px 14px; }
+  #hud .title { font-size: 12px; }
+  #hud .desc { font-size: 9px; line-height: 1.5; }
+  #controles-movil { bottom: 8px; width: calc(100vw - 16px); gap: 5px; padding: 6px; }
+  .btn-hud { flex: 1 1 calc(50% - 5px); min-height: 36px; padding: 8px 7px; font-size: 8px; }
+  #estado-arrastre { top: auto; right: 10px; bottom: 112px; font-size: 8px; }
+}
+
+    
+#joystick-zona {
+  position: fixed;
+  bottom: 92px;
+  left: 20px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(17, 26, 40, 0.72) 0%, rgba(8, 13, 22, 0.88) 100%);
+  border: 1.5px solid rgba(214, 185, 140, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(214, 185, 140, 0.12);
+  backdrop-filter: blur(12px);
+  z-index: 1001;
+  touch-action: none;
+  user-select: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#joystick-zona.visible {
+  display: flex;
+}
+#joystick-zona::before {
+  content: '';
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px dashed rgba(214, 185, 140, 0.25);
+  pointer-events: none;
+}
+#joystick-pomo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d6b98c, #a88958);
+  border: 2px solid #f4e4c8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transform: translate(0px, 0px);
+  transition: transform 0.06s ease-out;
+}
+#joystick-zona.activo #joystick-pomo {
+  transition: none;
+  background: linear-gradient(135deg, #2dd4bf, #0284c7);
+  border-color: #ffffff;
+}
+#joystick-etiqueta {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(214, 185, 140, 0.8);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  #joystick-zona {
+    display: flex;
+  }
+}
+@media (max-width: 640px) {
+  #joystick-zona {
+    bottom: 104px;
+    left: 14px;
+    width: 104px;
+    height: 104px;
+  }
+  #joystick-pomo {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+    </style>
+  
+    <script>
+      // =========================================================================
+      // DESPLAZAMIENTO CONTINUO CON JOYSTICKS VIVE XR ELITE
+      // =========================================================================
+      AFRAME.registerComponent('vive-locomotion', {
+        schema: {
+          speed: { type: 'number', default: 3.4 },
+          turnSpeed: { type: 'number', default: 80 }
+        },
+        init: function () {
+          this.axesLeft = [0, 0, 0, 0];
+          this.axesRight = [0, 0, 0, 0];
+          this.dirVector = new THREE.Vector3();
+          this.sideVector = new THREE.Vector3();
+          this.upVector = new THREE.Vector3(0, 1, 0);
+
+          this.el.sceneEl.addEventListener('axismove', (evt) => {
+            const target = evt.target;
+            const detail = evt.detail;
+            if (!detail || !detail.axis) return;
+
+            const handAttr = target.getAttribute('laser-controls') || target.getAttribute('oculus-touch-controls') || {};
+            const hand = handAttr.hand || (target.id && target.id.includes('left') ? 'left' : 'right');
+
+            if (hand === 'left') {
+              this.axesLeft = detail.axis.slice();
+            } else {
+              this.axesRight = detail.axis.slice();
+            }
+          });
+        },
+        tick: function (time, delta) {
+          if (!delta) return;
+          const dt = Math.min(delta / 1000, 0.1);
+
+          const lx = Math.abs(this.axesLeft[2] || 0) > 0.15 ? this.axesLeft[2] : (Math.abs(this.axesLeft[0] || 0) > 0.15 ? this.axesLeft[0] : 0);
+          const ly = Math.abs(this.axesLeft[3] || 0) > 0.15 ? this.axesLeft[3] : (Math.abs(this.axesLeft[1] || 0) > 0.15 ? this.axesLeft[1] : 0);
+
+          const rx = Math.abs(this.axesRight[2] || 0) > 0.15 ? this.axesRight[2] : (Math.abs(this.axesRight[0] || 0) > 0.15 ? this.axesRight[0] : 0);
+          const ry = Math.abs(this.axesRight[3] || 0) > 0.15 ? this.axesRight[3] : (Math.abs(this.axesRight[1] || 0) > 0.15 ? this.axesRight[1] : 0);
+
+          const cam = this.el.querySelector('[camera]');
+          if (!cam) return;
+
+          const touchInput = window.mobileMoveInput || { x: 0, y: 0 };
+          const vrForward = -(ly !== 0 ? ly : ry);
+          const vrStrafe = lx;
+
+          const moveForward = vrForward !== 0 ? vrForward : -touchInput.y;
+          const moveStrafe = vrStrafe !== 0 ? vrStrafe : touchInput.x;
+
+          if (moveForward !== 0 || moveStrafe !== 0) {
+            cam.object3D.getWorldDirection(this.dirVector);
+            this.dirVector.y = 0;
+            if (this.dirVector.lengthSq() > 0.0001) {
+              this.dirVector.normalize();
+              this.dirVector.negate();
+            }
+
+            this.sideVector.crossVectors(this.dirVector, this.upVector).normalize();
+
+            const rigPos = this.el.object3D.position;
+            rigPos.addScaledVector(this.dirVector, moveForward * this.data.speed * dt);
+            rigPos.addScaledVector(this.sideVector, moveStrafe * this.data.speed * dt);
+
+            // Limitar al interior arquitectónico de la sala (X: +-3.7m, Z: -13.5m a +4.8m)
+            rigPos.x = Math.max(-3.7, Math.min(3.7, rigPos.x));
+            rigPos.z = Math.max(-13.5, Math.min(4.8, rigPos.z));
+          }
+
+          if (rx !== 0) {
+            this.el.object3D.rotation.y -= THREE.MathUtils.degToRad(rx * this.data.turnSpeed * dt);
+          }
+        }
+      });
+
+      // =========================================================================
+      // AGARRE Y ARRASTRE 3D CON MANDOS VR (TRIGGER / GRIP)
+      // =========================================================================
+      AFRAME.registerComponent('vr-hand-grabber', {
+        init: function () {
+          this.grabbedEl = null;
+          this.grabDistance = 2.4;
+          this.rayOrigin = new THREE.Vector3();
+          this.rayDir = new THREE.Vector3();
+          this.targetWorldPos = new THREE.Vector3();
+          this.localPos = new THREE.Vector3();
+
+          const startGrab = () => {
+            const raycasterComp = this.el.components.raycaster;
+            if (!raycasterComp || !raycasterComp.intersectedEls || raycasterComp.intersectedEls.length === 0) return;
+
+            for (let i = 0; i < raycasterComp.intersectedEls.length; i++) {
+              const hit = raycasterComp.intersectedEls[i];
+              // Buscar el contenedor arrastrable (arrastrable-raiz o el propio objeto)
+              const draggable = hit.closest('.arrastrable-raiz') || (hit.classList.contains('arrastrable') ? hit : hit.closest('.arrastrable'));
+
+              if (draggable) {
+                this.grabbedEl = draggable;
+                this.grabbedEl.dataset.dragging = 'true';
+
+                const intersection = raycasterComp.getIntersection(hit);
+                this.grabDistance = intersection ? Math.max(0.8, Math.min(7.5, intersection.distance)) : 2.5;
+
+                this.grabbedEl.object3D.scale.set(1.14, 1.14, 1.14);
+                this.el.setAttribute('line', 'color', '#2dd4bf');
+                const badge = document.getElementById('estado-arrastre');
+                if (badge) badge.style.display = 'block';
+                break;
+              }
+            }
+          };
+
+          const endGrab = () => {
+            if (this.grabbedEl) {
+              this.grabbedEl.object3D.scale.set(1, 1, 1);
+              delete this.grabbedEl.dataset.dragging;
+              this.grabbedEl = null;
+              this.el.setAttribute('line', 'color', '#d6b98c');
+              const badge = document.getElementById('estado-arrastre');
+              if (badge) badge.style.display = 'none';
+            }
+          };
+
+          this.el.addEventListener('triggerdown', startGrab);
+          this.el.addEventListener('gripdown', startGrab);
+          this.el.addEventListener('triggerup', endGrab);
+          this.el.addEventListener('gripup', endGrab);
+        },
+        tick: function () {
+          if (!this.grabbedEl) return;
+
+          const raycasterComp = this.el.components.raycaster;
+          if (!raycasterComp || !raycasterComp.raycaster) return;
+
+          this.rayOrigin.copy(raycasterComp.raycaster.ray.origin);
+          this.rayDir.copy(raycasterComp.raycaster.ray.direction);
+
+          this.targetWorldPos.copy(this.rayOrigin).addScaledVector(this.rayDir, this.grabDistance);
+          this.targetWorldPos.y = Math.max(0.35, Math.min(3.9, this.targetWorldPos.y));
+
+          if (this.grabbedEl.object3D.parent) {
+            this.localPos.copy(this.targetWorldPos);
+            this.grabbedEl.object3D.parent.worldToLocal(this.localPos);
+            this.grabbedEl.object3D.position.copy(this.localPos);
+          } else {
+            this.grabbedEl.object3D.position.copy(this.targetWorldPos);
+          }
+
+          if (this.grabbedEl.dataset.baseY !== undefined) {
+            this.grabbedEl.dataset.baseY = this.grabbedEl.object3D.position.y.toString();
+          }
+
+          if (this.grabbedEl.classList.contains('arrastrable-raiz')) {
+            const cam = document.querySelector('#camara-principal');
+            if (cam) {
+              const camPos = new THREE.Vector3();
+              cam.object3D.getWorldPosition(camPos);
+              this.grabbedEl.object3D.lookAt(camPos.x, this.targetWorldPos.y, camPos.z);
+            }
+          }
+        }
+      });
+    </script>
+  </head>
+
+  <body>
+    <div id="hud">
+      <span class="kicker">Ecosistema Espacial 360° Completo</span>
+      <span class="title">Galería Frontal · Arrastre 3D · Zona Posterior (180°)</span>
+      <span class="desc">
+        • <b>Frente y Laterales:</b> Pasillo de 4 estaciones con vídeo, texto orbital 360° y esculturas/paneles arrastrables.<br />
+        • <b>Parte Posterior (180°):</b> Gira hacia atrás para ver la <b>imagen fragmentable en 9 piezas</b> y las <b>colonias orgánicas</b> brotando alrededor.
+      </span>
+    </div>
+
+    <div id="estado-arrastre">✋ ARRASTRANDO ELEMENTO EN EL ESPACIO</div>
+
+    <div id="joystick-zona" aria-label="Joystick táctil de desplazamiento">
+      <div id="joystick-pomo"></div>
+      <span id="joystick-etiqueta">CAMINAR</span>
+    </div>
+
+    <div id="controles-movil">
+      <button id="btn-gyro" class="btn-hud" onclick="activarGiroscopioMovil()">
+        🧭 GIROSCOPIO 360°
+      </button>
+      <button id="btn-joystick" class="btn-hud secundario" onclick="toggleJoystickTactil()">
+        🕹️ JOYSTICK
+      </button>
+      <button class="btn-hud secundario" onclick="toggleFragmentacionImagen()">
+        🧩 FRAGMENTAR IMAGEN (180°)
+      </button>
+      <button class="btn-hud secundario" onclick="reiniciarCrecimientoOrganico()">
+        🌱 REGENERAR BROTES
+      </button>
+      <button class="btn-hud secundario" onclick="restaurarElementosArrastrables()">
+        ↺ RECOLOCAR TODO
+      </button>
+    </div>
+
+    <a-scene
+      id="escena-principal"
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .pulsable, .arrastrable"
+      webxr="optionalFeatures: hit-test, local-floor;"
+      renderer="antialias: true; colorManagement: true; alpha: false; physicallyCorrectLights: true"
+    >
+      <a-assets timeout="20000">
+        <img
+          id="img-fragmentable"
+          crossorigin="anonymous"
+          src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1080&q=85"
+        />
+        <img
+          id="img-estacion1"
+          crossorigin="anonymous"
+          src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80"
+        />
+        <img
+          id="img-estacion2"
+          crossorigin="anonymous"
+          src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80"
+        />
+        <img
+          id="img-estacion3"
+          crossorigin="anonymous"
+          src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=900&q=80"
+        />
+        <img
+          id="img-estacion4"
+          crossorigin="anonymous"
+          src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=80"
+        />
+
+        <video
+          id="video-1"
+          crossorigin="anonymous"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+          preload="auto"
+          loop="true"
+          playsinline
+          webkit-playsinline
+        ></video>
+        <video
+          id="video-2"
+          crossorigin="anonymous"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+          preload="auto"
+          loop="true"
+          playsinline
+          webkit-playsinline
+        ></video>
+        <video
+          id="video-3"
+          crossorigin="anonymous"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
+          preload="auto"
+          loop="true"
+          playsinline
+          webkit-playsinline
+        ></video>
+        <video
+          id="video-4"
+          crossorigin="anonymous"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+          preload="auto"
+          loop="true"
+          playsinline
+          webkit-playsinline
+        ></video>
+      </a-assets>
+
+      <!-- ENTORNO VR COMPLETO 360° -->
+      <a-sky color="#080d16" hide-on-enter-ar></a-sky>
+      <a-sphere
+        position="0 1.6 -3.5"
+        radius="14.5"
+        color="#718096"
+        wireframe="true"
+        opacity="0.045"
+        hide-on-enter-ar
+      ></a-sphere>
+
+      <!-- Plataforma bajo tus pies -->
+      <a-cylinder position="0 -0.02 0" radius="2.6" height="0.03" color="#0f172a" hide-on-enter-ar></a-cylinder>
+      <a-ring position="0 0.004 0" rotation="-90 0 0" radius-inner="2.35" radius-outer="2.42" color="#38bdf8" opacity="0.7"></a-ring>
+      <a-plane position="0 -0.02 -5.8" rotation="-90 0 0" width="5.2" height="12.5" color="#0b1120" hide-on-enter-ar></a-plane>
+
+      <!-- Iluminación espacial -->
+      <a-light type="ambient" color="#ffffff" intensity="1.05"></a-light>
+      <a-light type="directional" position="1 5 2" intensity="0.7"></a-light>
+      <a-light type="point" position="0 2.6 0" color="#38bdf8" intensity="0.85" distance="11"></a-light>
+      <a-light type="point" position="0 2.4 -5.5" color="#a855f7" intensity="0.75" distance="14"></a-light>
+      <a-light type="point" position="0 2.0 2.4" color="#2dd4bf" intensity="0.8" distance="10"></a-light>
+
+      <!-- CÁMARA + MANDOS VR/MR CON DESPLAZAMIENTO Y ARRASTRE 3D -->
+      <a-entity id="rig" position="0 0 0" vive-locomotion="speed: 3.4; turnSpeed: 80">
+        <a-camera
+          id="camara-principal"
+          position="0 1.6 0"
+          look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: true; touchEnabled: true"
+          wasd-controls="acceleration: 22"
+        ></a-camera>
+        <a-entity id="mando-derecho" laser-controls="hand: right" raycaster="objects: .pulsable, .arrastrable; far: 18" line="color: #d6b98c; opacity: 0.95" vr-hand-grabber></a-entity>
+        <a-entity id="mando-izquierdo" laser-controls="hand: left" raycaster="objects: .pulsable, .arrastrable; far: 18" line="color: #d6b98c; opacity: 0.95" vr-hand-grabber></a-entity>
+      </a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 1. ANILLOS DE TEXTO GENERATIVO 360° ALREDEDOR DE NOSOTROS             -->
+      <!-- ===================================================================== -->
+      <a-entity id="anillo-texto-superior" position="0 2.65 0">
+        <a-cylinder
+          id="cilindro-texto-1"
+          radius="2.95"
+          height="0.44"
+          open-ended="true"
+          side="back"
+          material="transparent: true; shader: flat; depthWrite: false"
+          animation="property: rotation; to: 0 -360 0; loop: true; dur: 46000; easing: linear"
+        ></a-cylinder>
+      </a-entity>
+
+      <a-entity id="anillo-texto-inferior" position="0 0.56 0">
+        <a-cylinder
+          id="cilindro-texto-2"
+          radius="2.85"
+          height="0.34"
+          open-ended="true"
+          side="back"
+          material="transparent: true; shader: flat; depthWrite: false"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 54000; easing: linear"
+        ></a-cylinder>
+      </a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 2. ESCULTURAS ORGÁNICAS ARRASTRABLES 360° (DE LO ANTERIOR)            -->
+      <!-- ===================================================================== -->
+      <a-entity id="contenedor-organico-360"></a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 3. MORFOGÉNESIS ORGÁNICA EN CRECIMIENTO (ALREDEDOR Y ZONA POSTERIOR)  -->
+      <!-- ===================================================================== -->
+      <a-entity id="contenedor-morfogenesis-360"></a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 4. TÓTEMS LATERALES ARRASTRABLES (IZQUIERDA Y DERECHA)                -->
+      <!-- ===================================================================== -->
+      <a-entity id="totem-izq" class="arrastrable-raiz" position="-2.48 1.58 0.1" rotation="0 86 0">
+        <a-plane class="arrastrable" width="1.32" height="1.55" color="#0f172a" opacity="0.93">
+          <a-plane width="1.32" height="0.045" position="0 0.752 0.01" color="#38bdf8"></a-plane>
+          <a-plane id="totem-izq-tex" position="0 0 0.02" width="1.22" height="1.42" material="transparent: true"></a-plane>
+        </a-plane>
+      </a-entity>
+
+      <a-entity id="totem-der" class="arrastrable-raiz" position="2.48 1.58 0.1" rotation="0 -86 0">
+        <a-plane class="arrastrable" width="1.32" height="1.55" color="#0f172a" opacity="0.93">
+          <a-plane width="1.32" height="0.045" position="0 0.752 0.01" color="#2dd4bf"></a-plane>
+          <a-plane id="totem-der-tex" position="0 0 0.02" width="1.22" height="1.42" material="transparent: true"></a-plane>
+        </a-plane>
+      </a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 5. PARTE POSTERIOR (180°): IMAGEN QUE SE FRAGMENTA EN 9 IMÁGENES      -->
+      <!-- ===================================================================== -->
+      <a-entity id="zona-posterior-180" position="0 1.66 2.58" rotation="0 180 0">
+        <!-- Marco holográfico trasero -->
+        <a-plane width="2.22" height="1.54" position="0 0 -0.04" color="#0f172a" opacity="0.90">
+          <a-plane width="2.22" height="0.038" position="0 0.751 0.01" color="#a855f7"></a-plane>
+          <a-plane width="2.22" height="0.038" position="0 -0.751 0.01" color="#2dd4bf"></a-plane>
+        </a-plane>
+
+        <!-- Cabecera de zona posterior -->
+        <a-plane id="header-posterior-tex" position="0 0.94 0.01" width="2.1" height="0.24" material="transparent: true"></a-plane>
+
+        <!-- Contenedor dinámico de las 9 sub-imágenes fragmentables -->
+        <a-entity id="contenedor-fragmentos"></a-entity>
+
+        <!-- Botón interactivo inferior para fragmentar/unir -->
+        <a-plane
+          class="pulsable"
+          position="0 -0.96 0.02"
+          width="2.05"
+          height="0.28"
+          color="#0f172a"
+          opacity="0.96"
+          onclick="toggleFragmentacionImagen()"
+        >
+          <a-plane width="2.05" height="0.025" position="0 0.128 0.01" color="#2dd4bf"></a-plane>
+          <a-plane id="cartela-fragmento-tex" position="0 0 0.02" width="1.96" height="0.22" material="transparent: true"></a-plane>
+        </a-plane>
+      </a-entity>
+
+      <!-- ===================================================================== -->
+      <!-- 6. PASILLO FRONTAL CON 4 ESTACIONES DE VÍDEO Y CARTELAS (LO ANTERIOR) -->
+      <!-- ===================================================================== -->
+      <a-box position="-1.75 0.005 -5.2" width="0.03" height="0.006" depth="10.5" color="#38bdf8" opacity="0.65"></a-box>
+      <a-box position="1.75 0.005 -5.2" width="0.03" height="0.006" depth="10.5" color="#38bdf8" opacity="0.65"></a-box>
+
+      <!-- Dock de navegación frontal -->
+      <a-entity position="0 0.92 -1.6" rotation="-20 0 0">
+        <a-plane width="3.5" height="0.56" color="#0b1120" opacity="0.95">
+          <a-plane width="3.5" height="0.02" position="0 0.27 0.01" color="#38bdf8"></a-plane>
+          <a-plane id="dock-header-tex" position="0 0.17 0.01" width="3.3" height="0.14" material="transparent: true"></a-plane>
+
+          <a-plane class="pulsable" position="-1.23 -0.07 0.02" width="0.78" height="0.26" color="#6366f1" onclick="enfocarEstacion(1)">
+            <a-plane id="nav-tex-1" position="0 0 0.01" width="0.74" height="0.22" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-plane class="pulsable" position="-0.41 -0.07 0.02" width="0.78" height="0.26" color="#0284c7" onclick="enfocarEstacion(2)">
+            <a-plane id="nav-tex-2" position="0 0 0.01" width="0.74" height="0.22" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-plane class="pulsable" position="0.41 -0.07 0.02" width="0.78" height="0.26" color="#0d9488" onclick="enfocarEstacion(3)">
+            <a-plane id="nav-tex-3" position="0 0 0.01" width="0.74" height="0.22" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-plane class="pulsable" position="1.23 -0.07 0.02" width="0.78" height="0.26" color="#9333ea" onclick="enfocarEstacion(4)">
+            <a-plane id="nav-tex-4" position="0 0 0.01" width="0.74" height="0.22" material="transparent: true"></a-plane>
+          </a-plane>
+        </a-plane>
+      </a-entity>
+
+      <!-- ESTACIÓN 01 -->
+      <a-entity id="estacion-1" position="0 0 -2.2">
+        <a-entity id="cartela-1" position="-1.68 1.62 0" rotation="0 65 0">
+          <a-plane class="pulsable" width="1.65" height="1.32" color="#0f172a" opacity="0.96" onclick="toggleDetalleCartela(1)">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#6366f1"></a-plane>
+            <a-image src="#img-estacion1" position="0 0.25 0.02" width="1.48" height="0.68"></a-image>
+            <a-plane id="cartela-tex-1" position="0 -0.35 0.02" width="1.52" height="0.48" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-entity id="detalle-1" visible="false" position="1.42 0 0.18" rotation="0 -18 0">
+            <a-plane width="1.15" height="1.15" color="#1e1b4b" opacity="0.96">
+              <a-plane id="detalle-tex-1" position="0 0 0.02" width="1.05" height="1.02" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-entity>
+        </a-entity>
+        <a-entity position="1.68 1.62 0" rotation="0 -65 0">
+          <a-plane width="1.65" height="1.32" color="#0f172a" opacity="0.96">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#6366f1"></a-plane>
+            <a-plane id="monitor-1" class="pulsable" position="0 0.14 0.03" width="1.48" height="0.82" material="shader: flat; color: #ffffff" onclick="toggleVideo('video-1', 1)"></a-plane>
+            <a-plane class="pulsable" position="0 -0.44 0.03" width="1.2" height="0.24" color="#6366f1" onclick="toggleVideo('video-1', 1)">
+              <a-plane id="vid-btn-tex-1" position="0 0 0.01" width="1.12" height="0.2" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-plane>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESTACIÓN 02 -->
+      <a-entity id="estacion-2" position="0 0 -4.5">
+        <a-entity id="cartela-2" position="-1.68 1.62 0" rotation="0 65 0">
+          <a-plane class="pulsable" width="1.65" height="1.32" color="#0f172a" opacity="0.96" onclick="toggleDetalleCartela(2)">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#0284c7"></a-plane>
+            <a-image src="#img-estacion2" position="0 0.25 0.02" width="1.48" height="0.68"></a-image>
+            <a-plane id="cartela-tex-2" position="0 -0.35 0.02" width="1.52" height="0.48" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-entity id="detalle-2" visible="false" position="1.42 0 0.18" rotation="0 -18 0">
+            <a-plane width="1.15" height="1.15" color="#0c4a6e" opacity="0.96">
+              <a-plane id="detalle-tex-2" position="0 0 0.02" width="1.05" height="1.02" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-entity>
+        </a-entity>
+        <a-entity position="1.68 1.62 0" rotation="0 -65 0">
+          <a-plane width="1.65" height="1.32" color="#0f172a" opacity="0.96">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#0284c7"></a-plane>
+            <a-plane id="monitor-2" class="pulsable" position="0 0.14 0.03" width="1.48" height="0.82" material="shader: flat; color: #ffffff" onclick="toggleVideo('video-2', 2)"></a-plane>
+            <a-plane class="pulsable" position="0 -0.44 0.03" width="1.2" height="0.24" color="#0284c7" onclick="toggleVideo('video-2', 2)">
+              <a-plane id="vid-btn-tex-2" position="0 0 0.01" width="1.12" height="0.2" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-plane>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESTACIÓN 03 -->
+      <a-entity id="estacion-3" position="0 0 -6.8">
+        <a-entity id="cartela-3" position="-1.68 1.62 0" rotation="0 65 0">
+          <a-plane class="pulsable" width="1.65" height="1.32" color="#0f172a" opacity="0.96" onclick="toggleDetalleCartela(3)">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#14b8a6"></a-plane>
+            <a-image src="#img-estacion3" position="0 0.25 0.02" width="1.48" height="0.68"></a-image>
+            <a-plane id="cartela-tex-3" position="0 -0.35 0.02" width="1.52" height="0.48" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-entity id="detalle-3" visible="false" position="1.42 0 0.18" rotation="0 -18 0">
+            <a-plane width="1.15" height="1.15" color="#134e4a" opacity="0.96">
+              <a-plane id="detalle-tex-3" position="0 0 0.02" width="1.05" height="1.02" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-entity>
+        </a-entity>
+        <a-entity position="1.68 1.62 0" rotation="0 -65 0">
+          <a-plane width="1.65" height="1.32" color="#0f172a" opacity="0.96">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#0d9488"></a-plane>
+            <a-plane id="monitor-3" class="pulsable" position="0 0.14 0.03" width="1.48" height="0.82" material="shader: flat; color: #ffffff" onclick="toggleVideo('video-3', 3)"></a-plane>
+            <a-plane class="pulsable" position="0 -0.44 0.03" width="1.2" height="0.24" color="#0d9488" onclick="toggleVideo('video-3', 3)">
+              <a-plane id="vid-btn-tex-3" position="0 0 0.01" width="1.12" height="0.2" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-plane>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESTACIÓN 04 -->
+      <a-entity id="estacion-4" position="0 0 -9.1">
+        <a-entity id="cartela-4" position="-1.68 1.62 0" rotation="0 65 0">
+          <a-plane class="pulsable" width="1.65" height="1.32" color="#0f172a" opacity="0.96" onclick="toggleDetalleCartela(4)">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#a855f7"></a-plane>
+            <a-image src="#img-estacion4" position="0 0.25 0.02" width="1.48" height="0.68"></a-image>
+            <a-plane id="cartela-tex-4" position="0 -0.35 0.02" width="1.52" height="0.48" material="transparent: true"></a-plane>
+          </a-plane>
+          <a-entity id="detalle-4" visible="false" position="1.42 0 0.18" rotation="0 -18 0">
+            <a-plane width="1.15" height="1.15" color="#3b0764" opacity="0.96">
+              <a-plane id="detalle-tex-4" position="0 0 0.02" width="1.05" height="1.02" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-entity>
+        </a-entity>
+        <a-entity position="1.68 1.62 0" rotation="0 -65 0">
+          <a-plane width="1.65" height="1.32" color="#0f172a" opacity="0.96">
+            <a-plane width="1.65" height="0.035" position="0 0.642 0.01" color="#9333ea"></a-plane>
+            <a-plane id="monitor-4" class="pulsable" position="0 0.14 0.03" width="1.48" height="0.82" material="shader: flat; color: #ffffff" onclick="toggleVideo('video-4', 4)"></a-plane>
+            <a-plane class="pulsable" position="0 -0.44 0.03" width="1.2" height="0.24" color="#9333ea" onclick="toggleVideo('video-4', 4)">
+              <a-plane id="vid-btn-tex-4" position="0 0 0.01" width="1.12" height="0.2" material="transparent: true"></a-plane>
+            </a-plane>
+          </a-plane>
+        </a-entity>
+      </a-entity>
+
+      <!-- MURAL FINAL FRONTAL -->
+      <a-entity id="mural-final" position="0 1.75 -11.2">
+        <a-plane width="3.8" height="2.1" color="#0f172a" opacity="0.96">
+          <a-plane width="3.8" height="0.04" position="0 1.03 0.01" color="#38bdf8"></a-plane>
+          <a-plane id="mural-final-tex" position="0 0 0.02" width="3.6" height="1.9" material="transparent: true"></a-plane>
+        </a-plane>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      // =========================================================================
+      // 1. SISTEMA DE ARRASTRE ESPACIAL 3D (DRAG & DROP)
+      // =========================================================================
+      let elementoArrastrado = null;
+      let distanciaArrastre = 2.6;
+      const posicionesInicialesDrag = [];
+
+      function registrarElementoArrastrable(raizEl, targetInteractivo) {
+        posicionesInicialesDrag.push({
+          el: raizEl,
+          pos: raizEl.object3D.position.clone()
+        });
+
+        const iniciarArrastre = (evt) => {
+          if (evt && evt.stopPropagation) evt.stopPropagation();
+          elementoArrastrado = raizEl;
+          raizEl.dataset.dragging = 'true';
+
+          const cam = document.querySelector('#camara-principal');
+          if (cam) {
+            const camPos = new THREE.Vector3();
+            const objPos = new THREE.Vector3();
+            cam.object3D.getWorldPosition(camPos);
+            raizEl.object3D.getWorldPosition(objPos);
+            distanciaArrastre = Math.max(1.3, Math.min(4.2, camPos.distanceTo(objPos)));
+            cam.setAttribute('look-controls', 'enabled', false);
+          }
+
+          raizEl.object3D.scale.set(1.16, 1.16, 1.16);
+          const badge = document.getElementById('estado-arrastre');
+          if (badge) badge.style.display = 'block';
+        };
+
+        targetInteractivo.addEventListener('mousedown', iniciarArrastre);
+      }
+
+      function configurarMotorArrastreGlobal() {
+        const cam = document.querySelector('#camara-principal');
+
+        const actualizarPosicionArrastre = (clientX, clientY) => {
+          if (!elementoArrastrado || !cam) return;
+          const cameraObj = cam.getObject3D('camera');
+          if (!cameraObj) return;
+
+          const ndcX = (clientX / window.innerWidth) * 2 - 1;
+          const ndcY = -(clientY / window.innerHeight) * 2 + 1;
+
+          const raycaster = new THREE.Raycaster();
+          raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cameraObj);
+
+          const nuevaPos = new THREE.Vector3();
+          raycaster.ray.at(distanciaArrastre, nuevaPos);
+          nuevaPos.y = Math.max(0.35, Math.min(3.8, nuevaPos.y));
+
+          elementoArrastrado.object3D.position.copy(nuevaPos);
+          if (elementoArrastrado.dataset.baseY !== undefined) {
+            elementoArrastrado.dataset.baseY = nuevaPos.y.toString();
+          }
+
+          if (elementoArrastrado.classList.contains('arrastrable-raiz')) {
+            const camPos = new THREE.Vector3();
+            cam.object3D.getWorldPosition(camPos);
+            elementoArrastrado.object3D.lookAt(camPos.x, nuevaPos.y, camPos.z);
+          }
+        };
+
+        const soltarElemento = () => {
+          if (!elementoArrastrado) return;
+          elementoArrastrado.object3D.scale.set(1, 1, 1);
+          delete elementoArrastrado.dataset.dragging;
+          elementoArrastrado = null;
+
+          if (cam) cam.setAttribute('look-controls', 'enabled', true);
+          const badge = document.getElementById('estado-arrastre');
+          if (badge) badge.style.display = 'none';
+        };
+
+        window.addEventListener('mousemove', (e) => {
+          if (elementoArrastrado) actualizarPosicionArrastre(e.clientX, e.clientY);
+        });
+
+        window.addEventListener(
+          'touchmove',
+          (e) => {
+            if (elementoArrastrado && e.touches && e.touches.length > 0) {
+              e.preventDefault();
+              actualizarPosicionArrastre(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          },
+          { passive: false }
+        );
+
+        window.addEventListener('mouseup', soltarElemento);
+        window.addEventListener('touchend', soltarElemento);
+        window.addEventListener('touchcancel', soltarElemento);
+
+        document.querySelectorAll('.arrastrable-raiz').forEach((raiz) => {
+          const hijo = raiz.querySelector('.arrastrable');
+          if (hijo) registrarElementoArrastrable(raiz, hijo);
+        });
+      }
+
+      function restaurarElementosArrastrables() {
+        const rig = document.querySelector('#rig');
+        if (rig) {
+          rig.setAttribute('position', '0 0 0');
+          rig.setAttribute('rotation', '0 0 0');
+        }
+        posicionesInicialesDrag.forEach((item) => {
+          item.el.object3D.position.copy(item.pos);
+          if (item.el.dataset.baseY !== undefined) {
+            item.el.dataset.baseY = item.pos.y.toString();
+          }
+        });
+        const izq = document.querySelector('#totem-izq');
+        const der = document.querySelector('#totem-der');
+        if (izq) izq.setAttribute('rotation', '0 86 0');
+        if (der) der.setAttribute('rotation', '0 -86 0');
+        resetearVista();
+      }
+
+      // =========================================================================
+      // 2. ESCULTURAS ORGÁNICAS ARRASTRABLES 360° (DE LO ANTERIOR)
+      // =========================================================================
+      const formasOrganicas = [];
+
+      function crearFormasOrganicas360() {
+        const contenedor = document.querySelector('#contenedor-organico-360');
+        if (!contenedor) return;
+
+        const configuraciones = [
+          { angulo: 36, radio: 2.65, y: 2.05, color: '#6366f1', p: 2, q: 3, escala: 0.23 },
+          { angulo: 112, radio: 2.8, y: 2.25, color: '#38bdf8', p: 3, q: 4, escala: 0.21 },
+          { angulo: 248, radio: 2.8, y: 2.25, color: '#0284c7', p: 4, q: 3, escala: 0.22 },
+          { angulo: 324, radio: 2.65, y: 2.05, color: '#818cf8', p: 3, q: 2, escala: 0.23 }
+        ];
+
+        configuraciones.forEach((cfg, index) => {
+          const rad = (cfg.angulo * Math.PI) / 180;
+          const x = Math.sin(rad) * cfg.radio;
+          const z = -Math.cos(rad) * cfg.radio;
+
+          const nodo = document.createElement('a-entity');
+          nodo.setAttribute('class', 'arrastrable-raiz');
+          nodo.setAttribute('position', `${x.toFixed(2)} ${cfg.y} ${z.toFixed(2)}`);
+          nodo.dataset.baseY = cfg.y.toString();
+
+          const hitbox = document.createElement('a-sphere');
+          hitbox.setAttribute('class', 'arrastrable');
+          hitbox.setAttribute('radius', (cfg.escala * 1.9).toFixed(2));
+          hitbox.setAttribute('material', 'opacity: 0; transparent: true; depthWrite: false');
+
+          const forma = document.createElement('a-torus-knot');
+          forma.setAttribute('radius', cfg.escala);
+          forma.setAttribute('radius-tubular', (cfg.escala * 0.22).toFixed(3));
+          forma.setAttribute('p', cfg.p);
+          forma.setAttribute('q', cfg.q);
+          forma.setAttribute('tubular-segments', '72');
+          forma.setAttribute('radial-segments', '12');
+          forma.setAttribute(
+            'material',
+            `color: ${cfg.color}; metalness: 0.35; roughness: 0.25; opacity: 0.92`
+          );
+
+          const halo = document.createElement('a-icosahedron');
+          halo.setAttribute('radius', (cfg.escala * 1.48).toFixed(2));
+          halo.setAttribute('detail', '2');
+          halo.setAttribute('material', `color: ${cfg.color}; wireframe: true; opacity: 0.32`);
+
+          nodo.appendChild(hitbox);
+          nodo.appendChild(forma);
+          nodo.appendChild(halo);
+          contenedor.appendChild(nodo);
+
+          registrarElementoArrastrable(nodo, hitbox);
+
+          formasOrganicas.push({ nodo, forma, halo, fase: index * 0.9 });
+        });
+      }
+
+      // =========================================================================
+      // 3. MORFOGÉNESIS ORGÁNICA QUE SE VA FORMANDO ALREDEDOR (360° + POSTERIOR)
+      // =========================================================================
+      const nodosMorfogenesis = [];
+      let inicioCrecimientoMs = performance.now();
+
+      function crearSistemaMorfogenesis360() {
+        const contenedor = document.querySelector('#contenedor-morfogenesis-360');
+        if (!contenedor) return;
+        contenedor.innerHTML = '';
+        nodosMorfogenesis.length = 0;
+
+        // Colonias orgánicas en arco posterior y lateral alrededor del observador
+        const angulos = [55, 78, 126, 146, 214, 234, 282, 305];
+        const paleta = ['#2dd4bf', '#c084fc', '#38bdf8', '#818cf8'];
+
+        angulos.forEach((anguloDeg, i) => {
+          const rad = (anguloDeg * Math.PI) / 180;
+          const radio = 2.75 + (i % 2) * 0.25;
+          const x = Math.sin(rad) * radio;
+          const z = -Math.cos(rad) * radio;
+          const baseY = 0.85 + (i % 3) * 0.45;
+          const color = paleta[i % paleta.length];
+
+          const colonia = document.createElement('a-entity');
+          colonia.setAttribute('position', `${x.toFixed(2)} ${baseY.toFixed(2)} ${z.toFixed(2)}`);
+
+          const brotes = [];
+          const numBrotes = 6;
+
+          for (let b = 0; b < numBrotes; b++) {
+            const phi = b * 1.15;
+            const bx = Math.cos(phi) * (0.13 * b);
+            const by = (b - 2.5) * 0.15;
+            const bz = Math.sin(phi) * (0.13 * b);
+            const radioMax = 0.12 - b * 0.011;
+
+            const brote = document.createElement('a-entity');
+            brote.setAttribute('position', `${bx.toFixed(3)} ${by.toFixed(3)} ${bz.toFixed(3)}`);
+            brote.setAttribute('scale', '0.001 0.001 0.001');
+
+            const nucleo = document.createElement('a-torus-knot');
+            nucleo.setAttribute('radius', radioMax.toFixed(3));
+            nucleo.setAttribute('radius-tubular', (radioMax * 0.28).toFixed(3));
+            nucleo.setAttribute('p', (2 + (b % 3)).toString());
+            nucleo.setAttribute('q', (3 + (i % 3)).toString());
+            nucleo.setAttribute('tubular-segments', '56');
+            nucleo.setAttribute('radial-segments', '10');
+            nucleo.setAttribute(
+              'material',
+              `color: ${color}; metalness: 0.3; roughness: 0.25; opacity: 0.9`
+            );
+
+            const membrana = document.createElement('a-icosahedron');
+            membrana.setAttribute('radius', (radioMax * 1.38).toFixed(3));
+            membrana.setAttribute('detail', '1');
+            membrana.setAttribute('material', `color: ${color}; wireframe: true; opacity: 0.25`);
+
+            brote.appendChild(nucleo);
+            brote.appendChild(membrana);
+            colonia.appendChild(brote);
+
+            brotes.push({
+              el: brote,
+              nucleo,
+              membrana,
+              orden: b,
+              retardo: i * 180 + b * 240
+            });
+          }
+
+          contenedor.appendChild(colonia);
+          nodosMorfogenesis.push({ colonia, brotes, baseY, fase: i * 0.8 });
+        });
+
+        inicioCrecimientoMs = performance.now();
+      }
+
+      function reiniciarCrecimientoOrganico() {
+        nodosMorfogenesis.forEach((col) => {
+          col.brotes.forEach((b) => {
+            b.el.object3D.scale.set(0.001, 0.001, 0.001);
+          });
+        });
+        inicioCrecimientoMs = performance.now();
+      }
+
+      function loopAnimacionGlobal(now) {
+        const transcurrido = now - inicioCrecimientoMs;
+        const sec = now * 0.001;
+
+        // 1. Esculturas arrastrables
+        formasOrganicas.forEach((item) => {
+          const s = sec + item.fase;
+          const sx = 1 + Math.sin(s * 1.7) * 0.2;
+          const sy = 1 + Math.cos(s * 1.3) * 0.22;
+          const sz = 1 + Math.sin(s * 2.1 + 1.0) * 0.2;
+
+          item.forma.object3D.scale.set(sx, sy, sz);
+          item.forma.object3D.rotation.x = s * 0.45;
+          item.forma.object3D.rotation.y = s * 0.65;
+          item.halo.object3D.rotation.y = -s * 0.35;
+
+          if (!item.nodo.dataset.dragging) {
+            const baseY = parseFloat(item.nodo.dataset.baseY || '2.0');
+            item.nodo.object3D.position.y = baseY + Math.sin(s * 1.2) * 0.12;
+          }
+        });
+
+        // 2. Colonias orgánicas en crecimiento 360°
+        nodosMorfogenesis.forEach((col) => {
+          col.colonia.object3D.position.y = col.baseY + Math.sin(sec * 1.1 + col.fase) * 0.1;
+          col.colonia.object3D.rotation.y = Math.sin(sec * 0.4 + col.fase) * 0.25;
+
+          col.brotes.forEach((b) => {
+            const edad = transcurrido - b.retardo;
+            if (edad > 0) {
+              const progreso = Math.min(1, edad / 1100);
+              const easeOut = 1 - Math.pow(1 - progreso, 3);
+              const pulsoOrg = 1 + Math.sin(sec * 2.2 + b.orden + col.fase) * 0.14 * progreso;
+              const s = Math.max(0.001, easeOut * pulsoOrg);
+
+              b.el.object3D.scale.set(s, s * (1 + Math.cos(sec * 1.8 + b.orden) * 0.12), s);
+              b.nucleo.object3D.rotation.x = sec * 0.5 + b.orden;
+              b.nucleo.object3D.rotation.y = sec * 0.7;
+              b.membrana.object3D.rotation.z = -sec * 0.4;
+            }
+          });
+        });
+
+        requestAnimationFrame(loopAnimacionGlobal);
+      }
+      requestAnimationFrame(loopAnimacionGlobal);
+
+      // =========================================================================
+      // 4. IMAGEN EN LA PARTE POSTERIOR (180°) QUE SE FRAGMENTA EN 9 IMÁGENES
+      // =========================================================================
+      const fragmentos = [];
+      let estaFragmentada = false;
+
+      function inicializarImagenFragmentable() {
+        const contenedor = document.querySelector('#contenedor-fragmentos');
+        const imgEl = document.querySelector('#img-fragmentable');
+        if (!contenedor || !imgEl) return;
+
+        const construirPiezas = () => {
+          contenedor.innerHTML = '';
+          fragmentos.length = 0;
+
+          const filas = 3;
+          const cols = 3;
+          const anchoTotal = 1.98;
+          const altoTotal = 1.32;
+          const anchoPieza = anchoTotal / cols;
+          const altoPieza = altoTotal / filas;
+
+          const sw = imgEl.naturalWidth || 900;
+          const sh = imgEl.naturalHeight || 600;
+          const fragW = Math.floor(sw / cols);
+          const fragH = Math.floor(sh / filas);
+
+          const dispersiones = [
+            { dx: -0.78, dy: 0.52, dz: 0.45, rx: 10, ry: 22, rz: 8 },
+            { dx: 0.0, dy: 0.62, dz: 0.68, rx: 14, ry: 0, rz: -4 },
+            { dx: 0.78, dy: 0.52, dz: 0.45, rx: 10, ry: -22, rz: -8 },
+            { dx: -0.92, dy: 0.0, dz: 0.55, rx: 0, ry: 26, rz: -6 },
+            { dx: 0.0, dy: 0.0, dz: 0.88, rx: -6, ry: 4, rz: 3 },
+            { dx: 0.92, dy: 0.0, dz: 0.55, rx: 0, ry: -26, rz: 6 },
+            { dx: -0.78, dy: -0.52, dz: 0.45, rx: -10, ry: 22, rz: -7 },
+            { dx: 0.0, dy: -0.62, dz: 0.68, rx: -14, ry: 0, rz: 5 },
+            { dx: 0.78, dy: -0.52, dz: 0.45, rx: -10, ry: -22, rz: 7 }
+          ];
+
+          let idx = 0;
+          for (let r = 0; r < filas; r++) {
+            for (let c = 0; c < cols; c++) {
+              const canvas = document.createElement('canvas');
+              canvas.width = fragW;
+              canvas.height = fragH;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(imgEl, c * fragW, r * fragH, fragW, fragH, 0, 0, fragW, fragH);
+
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+              ctx.lineWidth = 6;
+              ctx.strokeRect(3, 3, fragW - 6, fragH - 6);
+
+              ctx.fillStyle = 'rgba(6, 10, 20, 0.78)';
+              ctx.fillRect(14, 14, 62, 34);
+              ctx.fillStyle = '#38bdf8';
+              ctx.font = '800 20px Montserrat, sans-serif';
+              ctx.fillText('0' + (idx + 1), 28, 38);
+
+              const tex = new THREE.CanvasTexture(canvas);
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.needsUpdate = true;
+
+              const baseX = (c - 1) * anchoPieza;
+              const baseY = (1 - r) * altoPieza;
+              const disp = dispersiones[idx];
+
+              const pieza = document.createElement('a-plane');
+              pieza.setAttribute('class', 'pulsable');
+              pieza.setAttribute('width', (anchoPieza - 0.004).toFixed(3));
+              pieza.setAttribute('height', (altoPieza - 0.004).toFixed(3));
+              pieza.setAttribute('position', `${baseX.toFixed(3)} ${baseY.toFixed(3)} 0.01`);
+              pieza.setAttribute('material', 'shader: flat; side: double');
+              pieza.setAttribute('onclick', 'toggleFragmentacionImagen()');
+
+              const applyTex = () => {
+                const mesh = pieza.getObject3D('mesh');
+                if (mesh) {
+                  mesh.material.map = tex;
+                  mesh.material.needsUpdate = true;
+                }
+              };
+              if (pieza.hasLoaded) applyTex();
+              else pieza.addEventListener('loaded', applyTex);
+
+              contenedor.appendChild(pieza);
+
+              fragmentos.push({
+                el: pieza,
+                basePos: { x: baseX, y: baseY, z: 0.01 },
+                fragPos: { x: baseX + disp.dx, y: baseY + disp.dy, z: 0.01 + disp.dz },
+                fragRot: { x: disp.rx, y: disp.ry, z: disp.rz }
+              });
+
+              idx++;
+            }
+          }
+        };
+
+        if (imgEl.complete && imgEl.naturalWidth > 0) construirPiezas();
+        else imgEl.addEventListener('load', construirPiezas);
+      }
+
+      function toggleFragmentacionImagen() {
+        estaFragmentada = !estaFragmentada;
+
+        fragmentos.forEach((f, i) => {
+          const delay = i * 35;
+          if (estaFragmentada) {
+            f.el.setAttribute('animation__pos', {
+              property: 'position',
+              to: `${f.fragPos.x.toFixed(3)} ${f.fragPos.y.toFixed(3)} ${f.fragPos.z.toFixed(3)}`,
+              dur: 650,
+              delay,
+              easing: 'easeOutBack'
+            });
+            f.el.setAttribute('animation__rot', {
+              property: 'rotation',
+              to: `${f.fragRot.x} ${f.fragRot.y} ${f.fragRot.z}`,
+              dur: 650,
+              delay,
+              easing: 'easeOutCubic'
+            });
+            f.el.setAttribute('animation__scale', {
+              property: 'scale',
+              to: '0.88 0.88 1',
+              dur: 650,
+              delay,
+              easing: 'easeOutCubic'
+            });
+          } else {
+            f.el.setAttribute('animation__pos', {
+              property: 'position',
+              to: `${f.basePos.x.toFixed(3)} ${f.basePos.y.toFixed(3)} ${f.basePos.z.toFixed(3)}`,
+              dur: 580,
+              delay,
+              easing: 'easeOutExpo'
+            });
+            f.el.setAttribute('animation__rot', {
+              property: 'rotation',
+              to: '0 0 0',
+              dur: 580,
+              delay,
+              easing: 'easeOutExpo'
+            });
+            f.el.setAttribute('animation__scale', {
+              property: 'scale',
+              to: '1 1 1',
+              dur: 580,
+              delay,
+              easing: 'easeOutExpo'
+            });
+          }
+        });
+
+        actualizarCartelaFragmento();
+      }
+
+      // =========================================================================
+      // 5. TEXTO GENERATIVO EN 360° (TYPEWRITER ORBITAL CONTINUO)
+      // =========================================================================
+      const fraseSuperior =
+        '  ✦ ARQUITECTURA ESPACIAL 360°  ·  ARRASTRA ESCULTURAS Y PANELES  ·  GIRA 180° PARA FRAGMENTAR LA OBRA  ·  MONTSERRAT TYPOGRAPHY  ';
+      const fraseInferior =
+        '  ◈ MORFOGÉNESIS ORGÁNICA ALREDEDOR  ·  4 ESTACIONES CON VÍDEO FRONTAL  ·  REALIDAD VIRTUAL Y MIXTA  ·  EXPLORA TODO TU ENTORNO  ';
+
+      let idxSup = 0;
+      let idxInf = 0;
+      let canvasSup, ctxSup, texSup;
+      let canvasInf, ctxInf, texInf;
+      let timerTexto = null;
+
+      function iniciarAnillosTextoGenerativo() {
+        canvasSup = document.createElement('canvas');
+        canvasSup.width = 2048;
+        canvasSup.height = 180;
+        ctxSup = canvasSup.getContext('2d');
+        texSup = new THREE.CanvasTexture(canvasSup);
+        texSup.colorSpace = THREE.SRGBColorSpace;
+
+        canvasInf = document.createElement('canvas');
+        canvasInf.width = 2048;
+        canvasInf.height = 140;
+        ctxInf = canvasInf.getContext('2d');
+        texInf = new THREE.CanvasTexture(canvasInf);
+        texInf.colorSpace = THREE.SRGBColorSpace;
+
+        const cil1 = document.querySelector('#cilindro-texto-1');
+        const cil2 = document.querySelector('#cilindro-texto-2');
+
+        const vincular = (el, tex) => {
+          const apply = () => {
+            const mesh = el.getObject3D('mesh');
+            if (mesh) {
+              mesh.material.map = tex;
+              mesh.material.transparent = true;
+              mesh.material.side = THREE.BackSide;
+              mesh.material.needsUpdate = true;
+            }
+          };
+          if (el.hasLoaded) apply();
+          else el.addEventListener('loaded', apply);
+        };
+
+        vincular(cil1, texSup);
+        vincular(cil2, texInf);
+
+        regenerarTexto360();
+      }
+
+      function regenerarTexto360() {
+        idxSup = 0;
+        idxInf = 0;
+        if (timerTexto) clearInterval(timerTexto);
+
+        timerTexto = setInterval(() => {
+          if (idxSup < fraseSuperior.length) idxSup++;
+          if (idxInf < fraseInferior.length) idxInf++;
+
+          ctxSup.clearRect(0, 0, canvasSup.width, canvasSup.height);
+          ctxSup.fillStyle = 'rgba(6, 10, 20, 0.45)';
+          ctxSup.fillRect(0, 25, canvasSup.width, 130);
+          ctxSup.fillStyle = '#38bdf8';
+          ctxSup.fillRect(0, 25, (canvasSup.width * idxSup) / fraseSuperior.length, 4);
+          ctxSup.fillRect(0, 151, (canvasSup.width * idxSup) / fraseSuperior.length, 4);
+
+          const textoActualSup =
+            fraseSuperior.slice(0, idxSup) + (idxSup < fraseSuperior.length ? '▌' : '');
+          ctxSup.font = '800 44px Montserrat, sans-serif';
+          ctxSup.fillStyle = '#f8fafc';
+          ctxSup.textBaseline = 'middle';
+          ctxSup.fillText(textoActualSup, 40, 92);
+          texSup.needsUpdate = true;
+
+          ctxInf.clearRect(0, 0, canvasInf.width, canvasInf.height);
+          const textoActualInf =
+            fraseInferior.slice(0, idxInf) + (idxInf < fraseInferior.length ? '▌' : '');
+          ctxInf.font = '300 34px Montserrat, sans-serif';
+          ctxInf.fillStyle = '#2dd4bf';
+          ctxInf.textBaseline = 'middle';
+          ctxInf.fillText(textoActualInf, 40, 70);
+          texInf.needsUpdate = true;
+
+          if (idxSup >= fraseSuperior.length && idxInf >= fraseInferior.length) {
+            clearInterval(timerTexto);
+          }
+        }, 45);
+      }
+
+      // =========================================================================
+      // 6. GIROSCOPIO, TEXTURAS UI Y ESTACIONES DE VÍDEO (LO ANTERIOR)
+      // =========================================================================
+      function activarGiroscopioMovil() {
+        const btn = document.getElementById('btn-gyro');
+        const cam = document.getElementById('camara-principal');
+
+        const habilitarTracking = () => {
+          if (cam) {
+            cam.setAttribute('look-controls', 'magicWindowTrackingEnabled', true);
+            cam.setAttribute('look-controls', 'touchEnabled', true);
+          }
+          btn.textContent = '✓ GIROSCOPIO ACTIVO';
+          btn.classList.add('activo');
+        };
+
+        if (
+          typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function'
+        ) {
+          DeviceOrientationEvent.requestPermission()
+            .then((response) => {
+              if (response === 'granted') habilitarTracking();
+              else btn.textContent = '⚠️ USA DEDO PARA GIRAR';
+            })
+            .catch(() => habilitarTracking());
+        } else {
+          habilitarTracking();
+        }
+      }
+
+      function crearTexturaMontserrat(width, height, drawFn) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, width, height);
+        drawFn(ctx, width, height);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function aplicarTexturaAPlane(selector, texture) {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const apply = () => {
+          const mesh = el.getObject3D('mesh');
+          if (mesh) {
+            mesh.material.map = texture;
+            mesh.material.transparent = true;
+            mesh.material.needsUpdate = true;
+          }
+        };
+        if (el.hasLoaded) apply();
+        else el.addEventListener('loaded', apply);
+      }
+
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let currentY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currentY);
+            line = words[n] + ' ';
+            currentY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, currentY);
+      }
+
+      function actualizarCartelaFragmento() {
+        const texto = estaFragmentada
+          ? '✦ IMAGEN FRAGMENTADA EN 9 PIEZAS · PULSA PARA RECOMPONER'
+          : '✦ PULSA LA IMAGEN PARA FRAGMENTARLA EN 9 SUB-IMÁGENES';
+
+        aplicarTexturaAPlane(
+          '#cartela-fragmento-tex',
+          crearTexturaMontserrat(960, 110, (ctx, w, h) => {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = estaFragmentada ? '#2dd4bf' : '#ffffff';
+            ctx.font = '800 24px Montserrat, sans-serif';
+            ctx.fillText(texto, w / 2, h / 2);
+          })
+        );
+      }
+
+      function pintarPantallaEsperaMonitor(num, titulo, acento) {
+        aplicarTexturaAPlane(
+          '#monitor-' + num,
+          crearTexturaMontserrat(640, 360, (ctx, w, h) => {
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = acento;
+            ctx.lineWidth = 4;
+            ctx.strokeRect(12, 12, w - 24, h - 24);
+
+            ctx.beginPath();
+            ctx.arc(w / 2, h / 2 - 20, 44, 0, Math.PI * 2);
+            ctx.fillStyle = acento;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(w / 2 - 12, h / 2 - 38);
+            ctx.lineTo(w / 2 + 20, h / 2 - 20);
+            ctx.lineTo(w / 2 - 12, h / 2 - 2);
+            ctx.closePath();
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 22px Montserrat, sans-serif';
+            ctx.fillText('VÍDEO DEMO 0' + num + ' · ' + titulo, w / 2, h / 2 + 56);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '300 17px Montserrat, sans-serif';
+            ctx.fillText('Pulsa la pantalla o el botón inferior para iniciar', w / 2, h / 2 + 86);
+          })
+        );
+      }
+
+      function inicializarTipografias() {
+        actualizarCartelaFragmento();
+
+        aplicarTexturaAPlane(
+          '#header-posterior-tex',
+          crearTexturaMontserrat(960, 110, (ctx, w, h) => {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#c084fc';
+            ctx.font = '800 22px Montserrat, sans-serif';
+            ctx.fillText('ZONA POSTERIOR · 180° · DECONSTRUCCIÓN ESPACIAL', w / 2, 36);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '300 22px Montserrat, sans-serif';
+            ctx.fillText('Rodeada por colonias orgánicas en crecimiento continuo', w / 2, 76);
+          })
+        );
+
+        aplicarTexturaAPlane(
+          '#totem-izq-tex',
+          crearTexturaMontserrat(620, 720, (ctx, w) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 22px Montserrat, sans-serif';
+            ctx.fillText('PANEL ARRASTRABLE 3D', 30, 56);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 32px Montserrat, sans-serif';
+            ctx.fillText('Mapa del Espacio', 30, 102);
+
+            const items = [
+              { title: '1. Frente (0°)', desc: 'Pasillo interactivo con 4 estaciones de cartelas y vídeo espacial.' },
+              { title: '2. Laterales (90°/270°)', desc: 'Paneles y esculturas orgánicas arrastrables libremente en 3D.' },
+              { title: '3. Atrás (180°)', desc: 'Imagen fragmentable en 9 piezas rodeada de brotes orgánicos vivos.' }
+            ];
+            let y = 175;
+            items.forEach((it) => {
+              ctx.fillStyle = '#818cf8';
+              ctx.font = '800 22px Montserrat, sans-serif';
+              ctx.fillText(it.title, 30, y);
+              ctx.fillStyle = '#cbd5e1';
+              ctx.font = '300 21px Montserrat, sans-serif';
+              wrapText(ctx, it.desc, 30, y + 32, w - 60, 28);
+              y += 165;
+            });
+          })
+        );
+
+        aplicarTexturaAPlane(
+          '#totem-der-tex',
+          crearTexturaMontserrat(620, 720, (ctx, w) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#2dd4bf';
+            ctx.font = '800 22px Montserrat, sans-serif';
+            ctx.fillText('PANEL ARRASTRABLE 3D', 30, 56);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 32px Montserrat, sans-serif';
+            ctx.fillText('Zonas Temáticas', 30, 102);
+
+            const zonas = [
+              { color: '#6366f1', code: '01 · Z = -2.2m', name: 'Retícula Espacial & CSS Grid' },
+              { color: '#0284c7', code: '02 · Z = -4.5m', name: 'Microinteracciones 60fps' },
+              { color: '#14b8a6', code: '03 · Z = -6.8m', name: 'Design Tokens & Accesibilidad' },
+              { color: '#a855f7', code: '04 · Z = -9.1m', name: 'Optimización WebGL & 4K' }
+            ];
+            let y = 175;
+            zonas.forEach((z) => {
+              ctx.fillStyle = z.color;
+              ctx.fillRect(30, y - 20, 14, 72);
+              ctx.fillStyle = z.color;
+              ctx.font = '800 20px Montserrat, sans-serif';
+              ctx.fillText(z.code, 58, y);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '600 23px Montserrat, sans-serif';
+              wrapText(ctx, z.name, 58, y + 32, w - 88, 28);
+              y += 130;
+            });
+          })
+        );
+
+        aplicarTexturaAPlane(
+          '#dock-header-tex',
+          crearTexturaMontserrat(1100, 64, (ctx, w, h) => {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 21px Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('NAVEGACIÓN RÁPIDA · PULSA UNA ESTACIÓN PARA TRAERLA AL FRENTE', w / 2, h / 2);
+          })
+        );
+
+        const navLabels = [
+          { id: '#nav-tex-1', num: '01', name: 'CSS GRID' },
+          { id: '#nav-tex-2', num: '02', name: 'MOTION UI' },
+          { id: '#nav-tex-3', num: '03', name: 'TOKENS' },
+          { id: '#nav-tex-4', num: '04', name: 'WEBGL 60FPS' }
+        ];
+        navLabels.forEach((item) => {
+          aplicarTexturaAPlane(
+            item.id,
+            crearTexturaMontserrat(380, 110, (ctx, w) => {
+              ctx.textAlign = 'center';
+              ctx.fillStyle = 'rgba(255,255,255,0.78)';
+              ctx.font = '300 20px Montserrat, sans-serif';
+              ctx.fillText('ESTACIÓN ' + item.num, w / 2, 38);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 27px Montserrat, sans-serif';
+              ctx.fillText(item.name, w / 2, 78);
+            })
+          );
+        });
+
+        const cartelasData = [
+          {
+            id: 1,
+            accent: '#818cf8',
+            videoTitle: 'ARQUITECTURA ESPACIAL',
+            kicker: 'ESTACIÓN 01 · ARQUITECTURA',
+            titulo: 'Retícula Espacial & CSS Grid',
+            cuerpo: 'De la pantalla plana al espacio tridimensional mediante coordenadas X, Y, Z.',
+            cta: '+ PULSA PARA INSPECCIONAR CAPA TÉCNICA',
+            detalleTitulo: 'ESPECIFICACIÓN CSS',
+            detalleSub: 'display: spatial-grid',
+            detalleLineas: [
+              '• Distancia óptima de lectura: 1.5m a 2.5m.',
+              '• Contraste alto (#0F172A sobre entorno real).',
+              '• Jerarquía con Montserrat ExtraBold (800) y Light (300).'
+            ]
+          },
+          {
+            id: 2,
+            accent: '#38bdf8',
+            videoTitle: 'MICROINTERACCIONES',
+            kicker: 'ESTACIÓN 02 · INTERACCIÓN',
+            titulo: 'Microinteracciones & Motion 60fps',
+            cuerpo: 'Curvas de aceleración y feedback visual inmediato al dirigir la mirada o el láser.',
+            cta: '+ PULSA PARA INSPECCIONAR CAPA TÉCNICA',
+            detalleTitulo: 'TIMING & EASING',
+            detalleSub: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            detalleLineas: [
+              '• Respuesta hover en 140ms para confirmar interactividad.',
+              '• Control directo por toque en móvil, ratón o láser VR.',
+              '• Transiciones suaves sin mareo visual.'
+            ]
+          },
+          {
+            id: 3,
+            accent: '#2dd4bf',
+            videoTitle: 'DESIGN TOKENS MR',
+            kicker: 'ESTACIÓN 03 · SISTEMAS',
+            titulo: 'Design Tokens & Accesibilidad MR',
+            cuerpo: 'Variables semánticas de color y escala tipográfica adaptadas a Realidad Mixta.',
+            cta: '+ PULSA PARA INSPECCIONAR CAPA TÉCNICA',
+            detalleTitulo: 'TOKENS SEMÁNTICOS',
+            detalleSub: '--surface-glass: rgba(15,23,42,0.96)',
+            detalleLineas: [
+              '• Paleta armónica fría (Indigo, Cyan, Teal).',
+              '• Legibilidad garantizada frente a luz natural.',
+              '• Componentes modulares reutilizables.'
+            ]
+          },
+          {
+            id: 4,
+            accent: '#c084fc',
+            videoTitle: 'RENDERIZADO WEBGL',
+            kicker: 'ESTACIÓN 04 · RENDIMIENTO',
+            titulo: 'Optimización WebGL & Texturas 4K',
+            cuerpo: 'Gestión eficiente de memoria GPU, draw calls y streaming de vídeo en WebXR.',
+            cta: '+ PULSA PARA INSPECCIONAR CAPA TÉCNICA',
+            detalleTitulo: 'PIPELINE GRÁFICO',
+            detalleSub: 'THREE.VideoTexture + SRGB',
+            detalleLineas: [
+              '• Renderizado estable a 72Hz / 90Hz en visor autónomo.',
+              '• Texturas dinámicas Canvas 2D sin pérdida de nitidez.',
+              '• Iluminación baked y materiales ligeros.'
+            ]
+          }
+        ];
+
+        cartelasData.forEach((c) => {
+          aplicarTexturaAPlane(
+            '#cartela-tex-' + c.id,
+            crearTexturaMontserrat(900, 300, (ctx, w) => {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = c.accent;
+              ctx.font = '800 22px Montserrat, sans-serif';
+              ctx.fillText(c.kicker, 24, 38);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '600 36px Montserrat, sans-serif';
+              ctx.fillText(c.titulo, 24, 86);
+              ctx.fillStyle = '#cbd5e1';
+              ctx.font = '300 25px Montserrat, sans-serif';
+              wrapText(ctx, c.cuerpo, 24, 134, w - 48, 34);
+              ctx.fillStyle = c.accent;
+              ctx.font = '600 20px Montserrat, sans-serif';
+              ctx.fillText(c.cta, 24, 265);
+            })
+          );
+
+          aplicarTexturaAPlane(
+            '#detalle-tex-' + c.id,
+            crearTexturaMontserrat(640, 620, (ctx, w) => {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = c.accent;
+              ctx.font = '800 24px Montserrat, sans-serif';
+              ctx.fillText(c.detalleTitulo, 32, 54);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '600 28px Montserrat, sans-serif';
+              ctx.fillText(c.detalleSub, 32, 98);
+              ctx.fillStyle = '#e2e8f0';
+              ctx.font = '300 24px Montserrat, sans-serif';
+              let y = 165;
+              c.detalleLineas.forEach((l) => {
+                wrapText(ctx, l, 32, y, w - 64, 34);
+                y += 125;
+              });
+            })
+          );
+
+          pintarPantallaEsperaMonitor(c.id, c.videoTitle, c.accent);
+          actualizarBotonVideo(c.id, 'paused');
+        });
+
+        aplicarTexturaAPlane(
+          '#mural-final-tex',
+          crearTexturaMontserrat(1280, 680, (ctx, w) => {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 26px Montserrat, sans-serif';
+            ctx.fillText('RESUMEN DE ARQUITECTURA ESPACIAL', w / 2, 75);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 44px Montserrat, sans-serif';
+            ctx.fillText('Del Diseño Web 2D a Experiencias Inmersivas WebXR', w / 2, 138);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '300 28px Montserrat, sans-serif';
+            ctx.fillText('Frente interactivo · Elementos arrastrables · Parte posterior fragmentable', w / 2, 195);
+          })
+        );
+      }
+
+      function actualizarBotonVideo(id, estado) {
+        let texto = '▶  REPRODUCIR VÍDEO';
+        if (estado === 'loading') texto = '⏳  CARGANDO IMAGEN...';
+        if (estado === 'playing') texto = '⏸  PAUSAR VÍDEO';
+        if (estado === 'fallback') texto = '▶  DEMO VISUAL ACTIVA';
+
+        aplicarTexturaAPlane(
+          '#vid-btn-tex-' + id,
+          crearTexturaMontserrat(560, 100, (ctx, w, h) => {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 25px Montserrat, sans-serif';
+            ctx.fillText(texto, w / 2, h / 2);
+          })
+        );
+      }
+
+      let estacionEnfocada = null;
+      function enfocarEstacion(num) {
+        const mural = document.querySelector('#mural-final');
+        if (estacionEnfocada === num) {
+          resetearVista();
+          return;
+        }
+        for (let i = 1; i <= 4; i++) {
+          const est = document.querySelector('#estacion-' + i);
+          if (i === num) {
+            est.setAttribute('visible', 'true');
+            est.setAttribute('animation', 'property: position; to: 0 0 -2.15; dur: 450; easing: easeOutCubic');
+          } else {
+            est.setAttribute('visible', 'false');
+          }
+        }
+        if (mural) mural.setAttribute('visible', 'false');
+        estacionEnfocada = num;
+      }
+
+      function resetearVista() {
+        const posicionesOriginales = { 1: -2.2, 2: -4.5, 3: -6.8, 4: -9.1 };
+        const mural = document.querySelector('#mural-final');
+        for (let i = 1; i <= 4; i++) {
+          const est = document.querySelector('#estacion-' + i);
+          est.setAttribute('visible', 'true');
+          est.setAttribute('animation', 'property: position; to: 0 0 ' + posicionesOriginales[i] + '; dur: 450; easing: easeOutCubic');
+        }
+        if (mural) mural.setAttribute('visible', 'true');
+        estacionEnfocada = null;
+      }
+
+      const detallesAbiertos = {};
+      function toggleDetalleCartela(num) {
+        const panelDetalle = document.querySelector('#detalle-' + num);
+        const cartela = document.querySelector('#cartela-' + num);
+        if (!panelDetalle) return;
+        const abierto = !!detallesAbiertos[num];
+        if (!abierto) {
+          panelDetalle.setAttribute('visible', 'true');
+          panelDetalle.setAttribute('animation', 'property: scale; from: 0.1 0.1 0.1; to: 1 1 1; dur: 260; easing: easeOutBack');
+          cartela.setAttribute('animation', 'property: position; to: -1.42 1.62 0.25; dur: 260; easing: easeOutQuad');
+          detallesAbiertos[num] = true;
+        } else {
+          panelDetalle.setAttribute('visible', 'false');
+          cartela.setAttribute('animation', 'property: position; to: -1.68 1.62 0; dur: 260; easing: easeOutQuad');
+          detallesAbiertos[num] = false;
+        }
+      }
+
+      function vincularTexturaVideoAMonitor(videoEl, num) {
+        const monitor = document.querySelector('#monitor-' + num);
+        if (!monitor) return;
+        const mesh = monitor.getObject3D('mesh');
+        if (!mesh) return;
+        const videoTex = new THREE.VideoTexture(videoEl);
+        videoTex.minFilter = THREE.LinearFilter;
+        videoTex.magFilter = THREE.LinearFilter;
+        videoTex.colorSpace = THREE.SRGBColorSpace;
+        mesh.material.map = videoTex;
+        mesh.material.color.set('#ffffff');
+        mesh.material.transparent = false;
+        mesh.material.needsUpdate = true;
+      }
+
+      const fallbackIntervals = {};
+      function activarVideoCanvasRespaldo(num) {
+        const monitor = document.querySelector('#monitor-' + num);
+        if (!monitor) return;
+        const mesh = monitor.getObject3D('mesh');
+        if (!mesh) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d');
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        mesh.material.map = tex;
+        mesh.material.transparent = false;
+        mesh.material.needsUpdate = true;
+
+        let frame = 0;
+        if (fallbackIntervals[num]) clearInterval(fallbackIntervals[num]);
+        fallbackIntervals[num] = setInterval(() => {
+          frame++;
+          ctx.fillStyle = '#060a14';
+          ctx.fillRect(0, 0, 640, 360);
+          for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            ctx.strokeStyle = i % 2 === 0 ? '#38bdf8' : '#818cf8';
+            ctx.lineWidth = 3;
+            for (let x = 0; x <= 640; x += 16) {
+              const y = 180 + Math.sin(x * 0.015 + frame * 0.08 + i) * (45 + i * 8);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 24px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('SIMULACIÓN VISUAL EN TIEMPO REAL · ESTACIÓN 0' + num, 320, 52);
+          tex.needsUpdate = true;
+        }, 33);
+      }
+
+      function toggleVideo(videoId, num) {
+        const video = document.querySelector('#' + videoId);
+        if (!video) return;
+        if (fallbackIntervals[num]) {
+          clearInterval(fallbackIntervals[num]);
+          delete fallbackIntervals[num];
+          actualizarBotonVideo(num, 'paused');
+          return;
+        }
+        if (video.paused) {
+          actualizarBotonVideo(num, 'loading');
+          vincularTexturaVideoAMonitor(video, num);
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                vincularTexturaVideoAMonitor(video, num);
+                actualizarBotonVideo(num, 'playing');
+              })
+              .catch(() => {
+                video.muted = true;
+                video
+                  .play()
+                  .then(() => {
+                    vincularTexturaVideoAMonitor(video, num);
+                    actualizarBotonVideo(num, 'playing');
+                  })
+                  .catch(() => {
+                    activarVideoCanvasRespaldo(num);
+                    actualizarBotonVideo(num, 'fallback');
+                  });
+              });
+          }
+        } else {
+          video.pause();
+          actualizarBotonVideo(num, 'paused');
+        }
+      }
+
+
+      // Arquitectura envolvente: sala oscura, materiales mates y acentos cálidos.
+      function construirArquitecturaGaleria() {
+        const escena = document.querySelector('#escena-principal');
+        if (!escena || document.querySelector('#arquitectura-galeria')) return;
+
+        const sala = document.createElement('a-entity');
+        sala.id = 'arquitectura-galeria';
+
+        const caja = (id, pos, size, color, extra = '') => {
+          const el = document.createElement('a-box');
+          el.setAttribute('id', id);
+          el.setAttribute('position', pos);
+          el.setAttribute('width', size[0]);
+          el.setAttribute('height', size[1]);
+          el.setAttribute('depth', size[2]);
+          el.setAttribute('material', `color:${color}; roughness:.88; metalness:.08 ${extra}`);
+          sala.appendChild(el);
+          return el;
+        };
+
+        // Pavimento continuo y zócalos perimetrales.
+        caja('pavimento-galeria', '0 -0.15 -4.5', [8.5,.24,19.7], '#202936');
+        caja('zócalo-izquierdo', '-4.12 .12 -4.5', [.12,.24,19.5], '#b69b73');
+        caja('zócalo-derecho', '4.12 .12 -4.5', [.12,.24,19.5], '#b69b73');
+
+        // Cerramiento lateral y techo: el recorrido adquiere escala arquitectónica.
+        caja('muro-izquierdo', '-4.25 2.15 -4.5', [.18,4.55,19.7], '#111a28');
+        caja('muro-derecho', '4.25 2.15 -4.5', [.18,4.55,19.7], '#111a28');
+        caja('muro-fondo', '0 2.15 5.35', [8.5,4.55,.18], '#111a28');
+        caja('muro-final', '0 2.15 -14.35', [8.5,4.55,.18], '#111a28');
+        caja('plano-techo', '0 4.48 -4.5', [8.5,.12,19.7], '#0d1521');
+
+        // Líneas arquitectónicas y luminarias lineales.
+        [-1.7,-4.0,-6.3,-8.6,-10.9].forEach((z, i) => {
+          caja('junta-suelo-' + i, '0 -.022 ' + z, [7.9,.012,.012], '#596575');
+          caja('luz-techo-' + i, '0 4.405 ' + z, [2.4,.025,.055], '#d6b98c',
+            '; emissive:#d6b98c; emissiveIntensity:.35');
+        });
+
+        // Pilastras que dan ritmo y profundidad al pasillo.
+        [-12.7,-9.0,-5.3,-1.6,2.1].forEach((z, i) => {
+          caja('pilastra-i-' + i, '-4.02 2.1 ' + z, [.18,4.15,.22], '#263447');
+          caja('pilastra-d-' + i, '4.02 2.1 ' + z, [.18,4.15,.22], '#263447');
+        });
+
+        // Marcos de luz rasante en los laterales.
+        [-3.98,3.98].forEach((x, i) => {
+          const rail = document.createElement('a-box');
+          rail.setAttribute('position', `${x} 3.92 -4.5`);
+          rail.setAttribute('width', '.025');
+          rail.setAttribute('height', '.025');
+          rail.setAttribute('depth', '17.8');
+          rail.setAttribute('material', 'color:#d6b98c; emissive:#d6b98c; emissiveIntensity:.55');
+          sala.appendChild(rail);
+        });
+
+        escena.appendChild(sala);
+
+        // Luz cálida de galería, equilibrada con la iluminación azul existente.
+        const luz = document.createElement('a-light');
+        luz.setAttribute('type', 'ambient');
+        luz.setAttribute('color', '#d8d1c5');
+        luz.setAttribute('intensity', '.34');
+        escena.appendChild(luz);
+
+        [-2.4,-6.8,-11.2].forEach((z) => {
+          const spot = document.createElement('a-light');
+          spot.setAttribute('type', 'spot');
+          spot.setAttribute('position', `0 4.25 ${z}`);
+          spot.setAttribute('rotation', '-90 0 0');
+          spot.setAttribute('color', '#f1dfbd');
+          spot.setAttribute('intensity', '.72');
+          spot.setAttribute('angle', '58');
+          spot.setAttribute('penumbra', '.65');
+          spot.setAttribute('distance', '7');
+          escena.appendChild(spot);
+        });
+      }
+
+
+      // =========================================================================
+      // 7. JOYSTICK TÁCTIL VIRTUAL PARA DESPLAZAMIENTO EN MÓVIL / TABLET
+      // =========================================================================
+      window.mobileMoveInput = { x: 0, y: 0 };
+
+      function toggleJoystickTactil() {
+        const zona = document.getElementById('joystick-zona');
+        const btn = document.getElementById('btn-joystick');
+        if (!zona) return;
+        const visible = zona.classList.toggle('visible');
+        if (btn) btn.classList.toggle('activo', visible);
+      }
+
+      function inicializarJoystickTactil() {
+        const zona = document.getElementById('joystick-zona');
+        const pomo = document.getElementById('joystick-pomo');
+        if (!zona || !pomo) return;
+
+        let activeTouchId = null;
+        let isMouseDown = false;
+        const maxRadio = 36;
+
+        const actualizarDesdePunto = (clientX, clientY) => {
+          const rect = zona.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+
+          let dx = clientX - centerX;
+          let dy = clientY - centerY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > maxRadio) {
+            dx = (dx / dist) * maxRadio;
+            dy = (dy / dist) * maxRadio;
+          }
+
+          pomo.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+          const normX = dx / maxRadio;
+          const normY = dy / maxRadio;
+          window.mobileMoveInput.x = Math.abs(normX) > 0.12 ? normX : 0;
+          window.mobileMoveInput.y = Math.abs(normY) > 0.12 ? normY : 0;
+        };
+
+        const resetearJoystick = () => {
+          activeTouchId = null;
+          isMouseDown = false;
+          zona.classList.remove('activo');
+          pomo.style.transform = 'translate(0px, 0px)';
+          window.mobileMoveInput.x = 0;
+          window.mobileMoveInput.y = 0;
+        };
+
+        zona.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (activeTouchId === null && e.changedTouches.length > 0) {
+            const t = e.changedTouches[0];
+            activeTouchId = t.identifier;
+            zona.classList.add('activo');
+            actualizarDesdePunto(t.clientX, t.clientY);
+          }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+          if (activeTouchId === null) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.identifier === activeTouchId) {
+              actualizarDesdePunto(t.clientX, t.clientY);
+              break;
+            }
+          }
+        }, { passive: true });
+
+        const onTouchEnd = (e) => {
+          if (activeTouchId === null) return;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === activeTouchId) {
+              resetearJoystick();
+              break;
+            }
+          }
+        };
+
+        window.addEventListener('touchend', onTouchEnd);
+        window.addEventListener('touchcancel', onTouchEnd);
+
+        // Soporte también con ratón en navegador de escritorio
+        zona.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          isMouseDown = true;
+          zona.classList.add('activo');
+          actualizarDesdePunto(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (isMouseDown) actualizarDesdePunto(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (isMouseDown) resetearJoystick();
+        });
+      }
+
+      window.addEventListener('load', () => {
+        inicializarJoystickTactil();
+        construirArquitecturaGaleria();
+        crearFormasOrganicas360();
+        crearSistemaMorfogenesis360();
+        inicializarImagenFragmentable();
+        configurarMotorArrastreGlobal();
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            inicializarTipografias();
+            iniciarAnillosTextoGenerativo();
+          });
+        } else {
+          setTimeout(() => {
+            inicializarTipografias();
+            iniciarAnillosTextoGenerativo();
+          }, 400);
+        }
+      });
+    </script>
+  </body>
+</html>
